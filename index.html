@@ -1,0 +1,1228 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TRADING REAL LIFE SIMULATOR</title>
+
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#081321;color:#edf4fc;font-family:Arial,sans-serif}
+button{cursor:pointer}
+.app{display:flex;min-height:100vh}
+.sidebar{width:235px;background:#0d1c2e;padding:20px;flex-shrink:0}
+.logo{font-size:19px;font-weight:bold;color:#4bc5ff;line-height:1.5;margin-bottom:30px}
+nav button{display:block;width:100%;padding:14px;border:0;background:transparent;color:#b9c9db;text-align:left;border-radius:8px;margin:4px 0;font-size:14px}
+nav button.active,nav button:hover{background:#1c3957;color:white}
+main{flex:1;min-width:0}
+header{height:70px;background:#0c1929;border-bottom:1px solid #293e56;display:flex;align-items:center;justify-content:space-between;padding:0 25px}
+header h2{font-size:19px}
+.cash{background:#17364c;color:#50e0aa;padding:12px;border-radius:8px;font-weight:bold}
+.content{padding:25px;max-width:1500px;margin:auto}
+.page{display:none}
+.page.active{display:block}
+.panel,.stat,.card{background:#122238;border:1px solid #293f59;border-radius:12px;padding:18px;margin-bottom:16px}
+.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.cols{display:grid;grid-template-columns:1.3fr 1fr;gap:15px}
+.stat span{color:#91a8c2}
+.stat strong{display:block;font-size:22px;margin-top:9px}
+table{width:100%;border-collapse:collapse;min-width:650px}
+th,td{text-align:left;padding:13px 10px;border-bottom:1px solid #293e56}
+th{color:#91a8c2;font-size:11px}
+.table{overflow:auto}
+.action,.blue,.gray,.redbtn{border:0;padding:10px 15px;border-radius:7px;color:white}
+.action{background:#087d62}
+.blue{background:#176da0}
+.gray{background:#31506d}
+.redbtn{background:#a93d50}
+input,select{background:#0a1726;border:1px solid #40536b;border-radius:7px;padding:11px;color:white;width:100%;font-size:14px}
+label{display:block;color:#b9c9db;margin:12px 0 6px}
+.form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.green{color:#48dfa4}
+.red{color:#ff7181}
+.muted{color:#91a8c2}
+.businessgrid,.banks,.products{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:15px}
+.building{height:130px;background:linear-gradient(140deg,#315473,#14243a);display:grid;place-items:center;font-size:55px;border-radius:9px;margin-bottom:12px}
+.profit{background:#10332e;padding:13px;border-radius:8px;color:#50e0aa;margin:12px 0}
+.tag{background:#25445f;padding:5px 9px;border-radius:20px;font-size:11px}
+.profiletop{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.profiletabs{display:flex;gap:8px;flex-wrap:wrap;margin:15px 0}
+.profiletabs button{background:#203c59;color:white;border:0;padding:11px;border-radius:7px}
+.profiletabs button.active{background:#087d62}
+.subsection{display:none}
+.subsection.active{display:block}
+.vehicle{background:#172d45;border:1px solid #35516e;border-radius:11px;padding:15px}
+.vehicle .visual{height:120px;display:grid;place-items:center;font-size:65px;background:#0d1b2b;border-radius:8px;margin-bottom:12px}
+.empty{text-align:center;padding:25px;color:#91a8c2}
+
+/* FIXED MODAL SYSTEM */
+.modal{
+ display:none;
+ position:fixed;
+ inset:0;
+ width:100%;
+ height:100%;
+ background:rgba(0,0,0,.86);
+ align-items:center;
+ justify-content:center;
+ padding:20px;
+ z-index:999999;
+}
+.modal.show{
+ display:flex !important;
+}
+.modal-dialog{
+ display:block;
+ visibility:visible;
+ opacity:1;
+ background:#13253b;
+ color:#edf4fc;
+ border:1px solid #47617c;
+ padding:25px;
+ border-radius:14px;
+ width:min(680px,100%);
+ max-height:90vh;
+ overflow-y:auto;
+ box-shadow:0 20px 80px #000;
+}
+.modal-dialog h2{margin-top:0;color:#fff}
+.modal-dialog p{color:#b9c9db}
+.modal-dialog label{color:#c4d5e8}
+.modal-dialog input,.modal-dialog select{
+ background:#091827;
+ color:white;
+ border:1px solid #48617c;
+}
+.modal-dialog .form{margin-bottom:15px}
+.modal-buttons{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
+.modal-dialog .action{background:#087d62}
+.modal-dialog .gray{background:#31506d}
+.modal-dialog .choicegrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.choice{padding:16px;background:#1c3855;border:1px solid #42617f;color:white;border-radius:9px;text-align:left}
+.choice:hover{background:#285477}
+.modal-dialog .vehicle{margin-top:15px}
+.hidden{display:none!important}
+
+@media(max-width:850px){
+ .grid{grid-template-columns:repeat(2,1fr)}
+ .businessgrid,.banks,.products{grid-template-columns:repeat(2,1fr)}
+}
+@media(max-width:650px){
+ .app{display:block}
+ .sidebar{width:100%;padding:12px}
+ .logo{margin:0 0 10px}
+ nav{display:flex;overflow:auto}
+ nav button{min-width:max-content;width:auto}
+ header{padding:0 12px}
+ .content{padding:13px}
+ .cols{grid-template-columns:1fr}
+ .businessgrid,.banks,.products{grid-template-columns:1fr}
+ .form{grid-template-columns:1fr}
+}
+</style>
+</head>
+
+<body>
+<div class="app">
+
+<aside class="sidebar">
+ <div class="logo">TRADING REAL LIFE<br>SIMULATOR</div>
+ <nav>
+  <button class="active" data-page="overview">▦ Overview</button>
+  <button data-page="market">↗ Stock Market</button>
+  <button data-page="shares">▤ My Shares</button>
+  <button data-page="business">▥ Businesses</button>
+  <button data-page="banks">▣ My Banks</button>
+  <button data-page="loans">▤ Loans & EMI</button>
+ </nav>
+</aside>
+
+<main>
+<header>
+ <h2 id="pageTitle">Overview</h2>
+ <div class="cash">VIRTUAL CASH: <span id="cash">₹0</span></div>
+</header>
+
+<div class="content">
+
+<!-- OVERVIEW -->
+<section id="overview" class="page active">
+ <h2>Business Empire Dashboard</h2>
+ <p class="muted">Your virtual financial empire at a glance.</p>
+ <div class="grid">
+  <div class="stat"><span>Bank Balance</span><strong id="totalBank">₹0</strong></div>
+  <div class="stat"><span>Share Value</span><strong id="totalShares">₹0</strong></div>
+  <div class="stat"><span>Businesses</span><strong id="totalBusinesses">0</strong></div>
+  <div class="stat"><span>Portfolio Profit/Loss</span><strong id="totalPL">₹0</strong></div>
+ </div>
+ <div class="cols">
+  <div class="panel">
+   <h3>Market Watch</h3>
+   <div class="table"><table>
+    <thead><tr><th>Company</th><th>Price</th><th>Change</th></tr></thead>
+    <tbody id="watch"></tbody>
+   </table></div>
+  </div>
+  <div class="panel">
+   <h3>Bank Summary</h3>
+   <div id="summary"></div>
+  </div>
+ </div>
+</section>
+
+<!-- MARKET -->
+<section id="market" class="page">
+ <h2>Stock Market</h2>
+ <p class="muted">Fictional companies with simulated changing share prices.</p>
+ <div class="panel table">
+  <table>
+   <thead><tr><th>Company</th><th>Industry</th><th>Price</th><th>Change</th><th>Risk</th><th>Quantity</th><th>Action</th></tr></thead>
+   <tbody id="marketRows"></tbody>
+  </table>
+ </div>
+</section>
+
+<!-- SHARES -->
+<section id="shares" class="page">
+ <h2>My Shares</h2>
+ <div class="grid">
+  <div class="stat"><span>Invested</span><strong id="invested">₹0</strong></div>
+  <div class="stat"><span>Current Value</span><strong id="current">₹0</strong></div>
+  <div class="stat"><span>Profit/Loss</span><strong id="pl">₹0</strong></div>
+  <div class="stat"><span>Shares Owned</span><strong id="quantity">0</strong></div>
+ </div>
+ <div class="panel table">
+  <table>
+   <thead><tr><th>Company</th><th>Quantity</th><th>Buy Price</th><th>Current Price</th><th>Value</th><th>Profit/Loss</th><th>Action</th></tr></thead>
+   <tbody id="shareRows"></tbody>
+  </table>
+ </div>
+ <div class="panel">
+  <h3>Purchase History</h3>
+  <div class="table"><table>
+   <thead><tr><th>Date</th><th>Company</th><th>Action</th><th>Quantity</th><th>Price</th><th>Total</th></tr></thead>
+   <tbody id="history"></tbody>
+  </table></div>
+ </div>
+</section>
+
+<!-- BUSINESSES -->
+<section id="business" class="page">
+ <div class="profiletop">
+  <div>
+   <h2>My Businesses</h2>
+   <p class="muted">Establish, manage and expand your companies.</p>
+  </div>
+  <button class="action" id="establishButton">+ ESTABLISH BUSINESS</button>
+ </div>
+ <div id="businessRows" class="businessgrid"></div>
+</section>
+
+<!-- BANKS -->
+<section id="banks" class="page">
+ <h2>My Banks</h2>
+ <div id="bankRows" class="banks"></div>
+ <div class="panel">
+  <h3>Transfer Between Banks</h3>
+  <div class="form">
+   <div><label>From Bank</label><select id="fromBank"></select></div>
+   <div><label>To Bank</label><select id="toBank"></select></div>
+   <div><label>Amount</label><input id="transferAmount" type="number"></div>
+  </div>
+  <button class="action" id="transferButton">TRANSFER</button>
+  <div class="card" style="margin-top:20px">
+   <h3>Virtual Debit Card</h3>
+   <p>•••• •••• •••• 2048</p>
+   <p class="muted">SIMULATION ONLY · NOT A PAYMENT CARD</p>
+  </div>
+ </div>
+</section>
+
+<!-- LOANS -->
+<section id="loans" class="page">
+ <h2>Loans & EMI</h2>
+ <div class="cols">
+  <div class="panel">
+   <h3>Virtual Loan</h3>
+   <label>Loan Amount</label>
+   <input id="loanAmount" type="number" value="50000">
+   <label>Repayment Period</label>
+   <select id="loanMonths">
+    <option value="3">3 months</option>
+    <option value="6">6 months</option>
+    <option value="12">12 months</option>
+    <option value="24">24 months</option>
+   </select>
+   <p class="muted">Simulated interest: 8% annually.</p>
+   <button class="action" id="loanButton">TAKE VIRTUAL LOAN</button>
+  </div>
+  <div class="panel"><h3>Active Loans</h3><div id="loanRows"></div></div>
+ </div>
+</section>
+
+<!-- BUSINESS PROFILE -->
+<section id="businessProfile" class="page">
+ <div class="profiletop">
+  <div>
+   <h2 id="profileName">Business Profile</h2>
+   <p class="muted" id="profileType"></p>
+  </div>
+  <button class="gray" id="backButton">← BACK TO BUSINESSES</button>
+ </div>
+
+ <div class="profiletabs">
+  <button class="active" data-tab="details">Overview</button>
+  <button data-tab="industry">Products & Operations</button>
+  <button data-tab="employees">Employees</button>
+  <button data-tab="finance">Financial Report</button>
+ </div>
+
+ <div id="details" class="subsection active"></div>
+ <div id="industry" class="subsection"></div>
+ <div id="employees" class="subsection"></div>
+ <div id="finance" class="subsection"></div>
+</section>
+
+</div>
+</main>
+</div>
+
+<!-- FIRST BANK SETUP MODAL -->
+<div class="modal" id="setupModal">
+ <div class="modal-dialog">
+  <h2>Welcome to Your Business Empire</h2>
+  <p>Choose your first bank. ₹10,00,000 virtual starting money will be deposited into this account.</p>
+  <div id="bankChoices" class="choicegrid"></div>
+ </div>
+</div>
+
+<!-- ESTABLISH BUSINESS MODAL -->
+<div class="modal" id="businessModal">
+ <div class="modal-dialog">
+  <h2>Establish Your Business</h2>
+  <p>Enter your company information and establishment details.</p>
+
+  <div class="form">
+   <div>
+    <label>Business Category</label>
+    <select id="bizType">
+     <option>Car Company</option>
+     <option>Car Showroom</option>
+     <option>Supermarket</option>
+     <option>Factory</option>
+     <option>Hospital</option>
+     <option>School</option>
+     <option>Hotel</option>
+     <option>Delivery Company</option>
+     <option>Media Company</option>
+     <option>Farmhouse</option>
+     <option>Technology Company</option>
+    </select>
+   </div>
+   <div>
+    <label>Company Name</label>
+    <input id="bizName" placeholder="Enter your company name">
+   </div>
+   <div>
+    <label>Land Area (square metres)</label>
+    <input id="land" type="number" min="100" value="500">
+   </div>
+   <div>
+    <label>Number of Floors</label>
+    <input id="floors" type="number" min="1" value="2">
+   </div>
+   <div>
+    <label>Number of Employees</label>
+    <input id="staff" type="number" min="1" value="5">
+   </div>
+   <div>
+    <label>Payment Bank</label>
+    <select id="bizBank"></select>
+   </div>
+  </div>
+
+  <div class="profit" id="costText">Estimated establishment cost: ₹0</div>
+
+  <div class="modal-buttons">
+   <button class="action" id="createBusinessButton">ESTABLISH BUSINESS</button>
+   <button class="gray" data-close="businessModal">CANCEL</button>
+  </div>
+ </div>
+</div>
+
+<!-- PRODUCT SELECTOR -->
+<div class="modal" id="modelModal">
+ <div class="modal-dialog">
+  <h2 id="modelTitle">Select Product</h2>
+  <div id="modelContent"></div>
+  <div class="modal-buttons">
+   <button class="gray" id="nextModelButton">NEXT MODEL</button>
+   <button class="action" id="selectModelButton">SELECT MODEL</button>
+   <button class="gray" data-close="modelModal">CLOSE</button>
+  </div>
+ </div>
+</div>
+
+<!-- CLAIM PROFIT -->
+<div class="modal" id="claimModal">
+ <div class="modal-dialog">
+  <h2>Claim Business Profit</h2>
+  <p id="claimText"></p>
+  <label>Deposit into Bank</label>
+  <select id="claimBank"></select>
+  <div class="modal-buttons">
+   <button class="action" id="claimButton">CLAIM PROFIT</button>
+   <button class="gray" data-close="claimModal">CANCEL</button>
+  </div>
+ </div>
+</div>
+
+<script>
+"use strict";
+
+/* ---------------- DATA ---------------- */
+
+const BANKS=["Cedar Bank","Summit Bank","Harbor Bank","Metro Bank"];
+
+const TYPES={
+ "Car Company":{icon:"🏎️",cost:160000,rate:.12},
+ "Car Showroom":{icon:"🚘",cost:90000,rate:.105},
+ "Supermarket":{icon:"🏬",cost:65000,rate:.085},
+ "Factory":{icon:"🏭",cost:150000,rate:.12},
+ "Hospital":{icon:"🏥",cost:180000,rate:.095},
+ "School":{icon:"🏫",cost:110000,rate:.075},
+ "Hotel":{icon:"🏨",cost:130000,rate:.11},
+ "Delivery Company":{icon:"🚚",cost:80000,rate:.10},
+ "Media Company":{icon:"📺",cost:95000,rate:.09},
+ "Farmhouse":{icon:"🌳",cost:55000,rate:.07},
+ "Technology Company":{icon:"💻",cost:125000,rate:.13}
+};
+
+const MODELS={
+ "Car Company":[
+  ["Velocity S","🏎️","18 km/l · 220 HP · 240 km/h · 5 seats","₹18,00,000"],
+  ["Aero GT","🚗","16 km/l · 310 HP · 275 km/h · 4 seats","₹32,00,000"],
+  ["Urban X","🚙","20 km/l · 150 HP · 180 km/h · 5 seats","₹14,00,000"],
+  ["Eon Electric","🚘","480 km range · 280 HP · 210 km/h · 5 seats","₹26,00,000"]
+ ],
+ "Car Showroom":[
+  ["Velocity S","🏎️","Sports car · 220 HP · 240 km/h","₹18,00,000"],
+  ["Aero GT","🚗","Grand tourer · 310 HP · 275 km/h","₹32,00,000"],
+  ["Urban X","🚙","SUV · 150 HP · 180 km/h","₹14,00,000"]
+ ],
+ "Supermarket":[
+  ["Fresh Foods","🥬","Vegetables, fruits and groceries","Stock category"],
+  ["Daily Essentials","🛒","Household and daily-use products","Stock category"],
+  ["Electronics","📺","Home and personal electronics","Stock category"]
+ ],
+ "Factory":[
+  ["Industrial Series A","🏭","Heavy manufacturing · Industrial grade","₹8,00,000"],
+  ["Precision Series B","⚙️","Precision components · Automated line","₹5,00,000"],
+  ["Assembly Series C","🔩","Assembly and production systems","₹6,50,000"]
+ ],
+ "Hospital":[
+  ["General Medicine","🩺","Consultation and treatment department","Facility"],
+  ["Cardiology","❤️","Heart care department","Facility"],
+  ["Diagnostics","🔬","Testing and diagnostic department","Facility"],
+  ["Emergency Care","🚑","Emergency services department","Facility"]
+ ],
+ "School":[
+  ["Primary Section","📚","Classes 1–5 · Learning facilities","Facility"],
+  ["Secondary Section","🎓","Classes 6–10 · Learning facilities","Facility"],
+  ["Science Laboratory","🧪","Practical learning facilities","Facility"],
+  ["Computer Laboratory","💻","Computer learning facilities","Facility"]
+ ],
+ "Hotel":[
+  ["Standard Room","🛏️","Comfort room · Basic services","₹3,000/night"],
+  ["Deluxe Room","🛌","Premium room · Additional services","₹6,000/night"],
+  ["Suite","🏨","Luxury suite · Premium services","₹12,000/night"],
+  ["Restaurant","🍽️","Hotel dining and food services","Facility"]
+ ],
+ "Delivery Company":[
+  ["Mini Delivery Van","🚐","Urban parcel delivery · 2 seats","₹8,00,000"],
+  ["Cargo Truck","🚚","Heavy cargo · Long-distance delivery","₹24,00,000"],
+  ["Electric Scooter","🛵","Local delivery · Electric","₹1,20,000"]
+ ],
+ "Media Company":[
+  ["News Channel","📡","News and current affairs programming","Channel"],
+  ["Entertainment Channel","📺","Entertainment programming","Channel"],
+  ["Sports Channel","🏆","Sports programming","Channel"]
+ ],
+ "Farmhouse":[
+  ["Organic Farming","🌱","Organic crops and produce","Farm activity"],
+  ["Dairy Unit","🐄","Milk and dairy production","Farm activity"],
+  ["Fruit Orchard","🍎","Fruit cultivation and harvest","Farm activity"]
+ ],
+ "Technology Company":[
+  ["Desktop Systems","🖥️","Business computers and workstations","Product"],
+  ["Smart Devices","⌚","Connected electronics and devices","Product"],
+  ["Cloud Platform","☁️","Digital technology services","Service"]
+ ]
+};
+
+/* ---------------- STATE ---------------- */
+
+function loadState(){
+ try{
+  const saved=localStorage.getItem("trls_fixed_complete");
+  if(saved)return JSON.parse(saved);
+ }catch(e){}
+ return {
+  setup:false,
+  banks:[0,0,0,0],
+  selectedBank:0,
+  portfolio:{},
+  history:[],
+  businesses:[],
+  loans:[]
+ };
+}
+
+let state=loadState();
+let activeBusiness=null;
+let modelIndex=0;
+let modelList=[];
+let claimId=null;
+
+const $=id=>document.getElementById(id);
+const money=n=>"₹"+Math.round(n||0).toLocaleString("en-IN");
+
+function save(){
+ localStorage.setItem("trls_fixed_complete",JSON.stringify(state));
+}
+
+function showModal(id){
+ const modal=$(id);
+ if(!modal)return;
+ modal.classList.add("show");
+ modal.style.display="flex";
+}
+
+function hideModal(id){
+ const modal=$(id);
+ if(!modal)return;
+ modal.classList.remove("show");
+ modal.style.display="none";
+}
+
+function totalBank(){
+ return state.banks.reduce((a,b)=>a+b,0);
+}
+
+/* ---------------- NAVIGATION ---------------- */
+
+function goPage(id,title){
+ document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));
+ $(id).classList.add("active");
+
+ document.querySelectorAll("nav button").forEach(b=>b.classList.remove("active"));
+ const navButton=document.querySelector(`[data-page="${id}"]`);
+ if(navButton)navButton.classList.add("active");
+
+ $("pageTitle").textContent=title||id;
+ renderAll();
+}
+
+document.querySelectorAll("nav button").forEach(button=>{
+ button.addEventListener("click",()=>{
+  goPage(button.dataset.page,button.textContent.trim());
+ });
+});
+
+$("backButton").addEventListener("click",()=>{
+ goPage("business","Businesses");
+});
+
+document.querySelectorAll("[data-close]").forEach(button=>{
+ button.addEventListener("click",()=>{
+  hideModal(button.dataset.close);
+ });
+});
+
+document.querySelectorAll(".profiletabs button").forEach(button=>{
+ button.addEventListener("click",()=>{
+  document.querySelectorAll(".profiletabs button").forEach(b=>b.classList.remove("active"));
+  document.querySelectorAll(".subsection").forEach(s=>s.classList.remove("active"));
+  button.classList.add("active");
+  $(button.dataset.tab).classList.add("active");
+ });
+});
+
+/* ---------------- FIRST BANK SETUP ---------------- */
+
+function setup(){
+ $("bankChoices").innerHTML=BANKS.map((bank,i)=>`
+  <button class="choice" data-bank-choice="${i}">
+   <h3>${bank}</h3>
+   <p>Virtual bank account</p>
+  </button>
+ `).join("");
+
+ document.querySelectorAll("[data-bank-choice]").forEach(button=>{
+  button.addEventListener("click",()=>{
+   const i=Number(button.dataset.bankChoice);
+   state.setup=true;
+   state.selectedBank=i;
+   state.banks[i]=1000000;
+   save();
+   hideModal("setupModal");
+   renderAll();
+  });
+ });
+
+ ["fromBank","toBank","bizBank","claimBank"].forEach(id=>{
+  $(id).innerHTML=BANKS.map((b,i)=>`<option value="${i}">${b}</option>`).join("");
+ });
+
+ $("bizBank").value=String(state.selectedBank);
+ $("claimBank").value=String(state.selectedBank);
+
+ if(!state.setup)showModal("setupModal");
+
+ updateCost();
+ renderAll();
+
+ setInterval(marketTick,3500);
+ setInterval(monthTick,60000);
+}
+
+/* ---------------- DASHBOARD ---------------- */
+
+function renderAll(){
+ $("cash").textContent=money(totalBank());
+ $("totalBank").textContent=money(totalBank());
+
+ renderOverview();
+ renderMarket();
+ renderShares();
+ renderBanks();
+ renderBusinesses();
+ renderLoans();
+
+ if(activeBusiness && $("businessProfile").classList.contains("active")){
+  renderProfile();
+ }
+}
+
+function renderOverview(){
+ $("summary").innerHTML=BANKS.map((b,i)=>`
+  <div style="padding:10px;border-bottom:1px solid #293f59;display:flex;justify-content:space-between">
+   ${b}<b>${money(state.banks[i])}</b>
+  </div>
+ `).join("");
+
+ const portfolioValue=Object.entries(state.portfolio).reduce((sum,[id,h])=>{
+  return sum+h.qty*STOCKS[Number(id)].price;
+ },0);
+
+ const invested=Object.values(state.portfolio).reduce((sum,h)=>sum+h.cost,0);
+
+ $("totalShares").textContent=money(portfolioValue);
+ $("totalPL").textContent=money(portfolioValue-invested);
+ $("totalBusinesses").textContent=state.businesses.length;
+}
+
+/* ---------------- STOCK MARKET ---------------- */
+
+const STOCKS=[
+ ["Nova Technologies","Technology",1250,"Medium"],
+ ["Apex Motors","Automobiles",850,"High"],
+ ["Vertex Banking","Banking",940,"Low"],
+ ["Titan Construction","Construction",480,"Medium"],
+ ["Orbit Electronics","Electronics",1100,"High"],
+ ["Green Energy Ltd","Energy",720,"High"],
+ ["Prime Healthcare","Healthcare",560,"Low"],
+ ["Skyline Retail","Retail",390,"Medium"],
+ ["Metro Foods","Food",275,"Low"],
+ ["Pioneer Media","Media",640,"Medium"]
+].map((x,i)=>({
+ id:i,name:x[0],industry:x[1],price:x[2],change:0,risk:x[3]
+}));
+
+function renderMarket(){
+ $("marketRows").innerHTML=STOCKS.map((c,i)=>`
+  <tr>
+   <td>${c.name}</td>
+   <td>${c.industry}</td>
+   <td>${money(c.price)}</td>
+   <td class="${c.change>=0?"green":"red"}">${c.change.toFixed(2)}%</td>
+   <td>${c.risk}</td>
+   <td><input id="stockQty${i}" type="number" min="1" value="1" style="width:70px"></td>
+   <td><button class="action" data-buy="${i}">BUY</button></td>
+  </tr>
+ `).join("");
+
+ $("watch").innerHTML=STOCKS.slice(0,7).map(c=>`
+  <tr><td>${c.name}</td><td>${money(c.price)}</td>
+  <td class="${c.change>=0?"green":"red"}">${c.change.toFixed(2)}%</td></tr>
+ `).join("");
+
+ document.querySelectorAll("[data-buy]").forEach(button=>{
+  button.addEventListener("click",()=>buyStock(Number(button.dataset.buy)));
+ });
+}
+
+function buyStock(i){
+ const c=STOCKS[i];
+ const q=Math.floor(Number($("stockQty"+i).value));
+ const cost=q*c.price;
+ const bank=state.selectedBank;
+
+ if(!Number.isFinite(q)||q<1)return alert("Enter a valid quantity.");
+ if(state.banks[bank]<cost)return alert("Insufficient virtual bank balance.");
+
+ state.banks[bank]-=cost;
+
+ let h=state.portfolio[i];
+ if(!h)h=state.portfolio[i]={qty:0,cost:0};
+
+ h.qty+=q;
+ h.cost+=cost;
+
+ state.history.unshift({
+  date:new Date().toLocaleString(),
+  name:c.name,
+  action:"BUY",
+  qty:q,
+  price:c.price,
+  total:cost
+ });
+
+ save();
+ renderAll();
+}
+
+function sellStock(i){
+ const h=state.portfolio[i];
+ if(!h)return;
+
+ const q=Math.floor(Number(prompt("How many shares would you like to sell?", "1")));
+
+ if(!Number.isFinite(q)||q<1||q>h.qty){
+  alert("Invalid quantity.");
+  return;
+ }
+
+ const c=STOCKS[i];
+ const average=h.cost/h.qty;
+ const total=q*c.price;
+
+ h.qty-=q;
+ h.cost-=average*q;
+
+ state.banks[state.selectedBank]+=total;
+
+ state.history.unshift({
+  date:new Date().toLocaleString(),
+  name:c.name,
+  action:"SELL",
+  qty:q,
+  price:c.price,
+  total
+ });
+
+ if(h.qty===0)delete state.portfolio[i];
+
+ save();
+ renderAll();
+}
+
+function renderShares(){
+ let rows="";
+ let invested=0;
+ let value=0;
+ let count=0;
+
+ Object.entries(state.portfolio).forEach(([id,h])=>{
+  const c=STOCKS[Number(id)];
+  const currentValue=h.qty*c.price;
+  const pl=currentValue-h.cost;
+
+  invested+=h.cost;
+  value+=currentValue;
+  count+=h.qty;
+
+  rows+=`
+   <tr>
+    <td>${c.name}</td>
+    <td>${h.qty}</td>
+    <td>${money(h.cost/h.qty)}</td>
+    <td>${money(c.price)}</td>
+    <td>${money(currentValue)}</td>
+    <td class="${pl>=0?"green":"red"}">${money(pl)}</td>
+    <td><button class="redbtn" data-sell="${id}">SELL</button></td>
+   </tr>
+  `;
+ });
+
+ $("shareRows").innerHTML=rows||`<tr><td colspan="7" class="empty">No shares purchased.</td></tr>`;
+
+ $("invested").textContent=money(invested);
+ $("current").textContent=money(value);
+ $("pl").textContent=money(value-invested);
+ $("quantity").textContent=count;
+
+ $("history").innerHTML=state.history.map(h=>`
+  <tr><td>${h.date}</td><td>${h.name}</td><td>${h.action}</td>
+  <td>${h.qty}</td><td>${money(h.price)}</td><td>${money(h.total)}</td></tr>
+ `).join("")||`<tr><td colspan="6" class="empty">No history yet.</td></tr>`;
+
+ document.querySelectorAll("[data-sell]").forEach(button=>{
+  button.addEventListener("click",()=>sellStock(Number(button.dataset.sell)));
+ });
+}
+
+function marketTick(){
+ STOCKS.forEach(c=>{
+  const old=c.price;
+  const volatility=c.risk==="High"?.07:c.risk==="Medium"?.04:.022;
+  c.price=Math.max(10,c.price*(1+(Math.random()-.49)*volatility));
+  c.change=(c.price-old)/old*100;
+ });
+
+ renderMarket();
+ renderShares();
+ renderOverview();
+}
+
+/* ---------------- BANKS ---------------- */
+
+function renderBanks(){
+ $("bankRows").innerHTML=BANKS.map((b,i)=>`
+  <div class="card">
+   <span class="tag">${i===state.selectedBank?"PRIMARY ACCOUNT":"VIRTUAL BANK"}</span>
+   <h3>${b}</h3>
+   <h2>${money(state.banks[i])}</h2>
+   <p class="muted">Virtual balance</p>
+  </div>
+ `).join("");
+}
+
+function transfer(){
+ const a=Number($("fromBank").value);
+ const b=Number($("toBank").value);
+ const amount=Number($("transferAmount").value);
+
+ if(a===b||amount<=0||amount>state.banks[a]){
+  alert("Please check your transfer details.");
+  return;
+ }
+
+ state.banks[a]-=amount;
+ state.banks[b]+=amount;
+ save();
+ renderAll();
+ alert("Virtual transfer completed.");
+}
+
+/* ---------------- BUSINESS ESTABLISHMENT ---------------- */
+
+function calculateCost(){
+ const type=$("bizType").value;
+ const land=Math.max(100,Number($("land").value)||100);
+ const floors=Math.max(1,Number($("floors").value)||1);
+
+ return TYPES[type].cost+land*55+floors*12000;
+}
+
+function updateCost(){
+ $("costText").textContent="Estimated establishment investment: "+money(calculateCost());
+}
+
+$("bizType").addEventListener("change",updateCost);
+$("land").addEventListener("input",updateCost);
+$("floors").addEventListener("input",updateCost);
+
+$("establishButton").addEventListener("click",()=>{
+ $("bizBank").value=String(state.selectedBank);
+ updateCost();
+ showModal("businessModal");
+});
+
+$("createBusinessButton").addEventListener("click",establishBusiness);
+
+function establishBusiness(){
+ const type=$("bizType").value;
+ const name=$("bizName").value.trim();
+ const land=Number($("land").value);
+ const floors=Number($("floors").value);
+ const staff=Number($("staff").value);
+ const bank=Number($("bizBank").value);
+ const cost=calculateCost();
+
+ if(!name)return alert("Please enter your company name.");
+ if(!Number.isFinite(land)||land<100)return alert("Minimum land area is 100 square metres.");
+ if(!Number.isInteger(floors)||floors<1)return alert("Enter a valid number of floors.");
+ if(!Number.isInteger(staff)||staff<1)return alert("Enter a valid employee count.");
+ if(state.banks[bank]<cost)return alert("Not enough virtual money in this bank.");
+
+ state.banks[bank]-=cost;
+
+ const revenue=cost*TYPES[type].rate*(.9+Math.random()*.2);
+ const salary=staff*1100;
+ const expenses=revenue*.25;
+ const profit=revenue-salary-expenses;
+
+ const business={
+  id:Date.now(),
+  type,
+  name,
+  land,
+  floors,
+  staff,
+  cost,
+  bank,
+  revenue,
+  salary,
+  expenses,
+  profit,
+  unclaimed:Math.max(0,profit),
+  selected:[],
+  inventory:0
+ };
+
+ state.businesses.push(business);
+ save();
+
+ hideModal("businessModal");
+
+ $("bizName").value="";
+
+ renderAll();
+ openProfile(business.id);
+}
+
+/* ---------------- BUSINESS LIST ---------------- */
+
+function renderBusinesses(){
+ $("businessRows").innerHTML=state.businesses.map(b=>`
+  <div class="card">
+   <div class="building">${TYPES[b.type].icon}</div>
+   <span class="tag">${b.type}</span>
+   <h3>${b.name}</h3>
+   <p class="muted">${b.land} m² · ${b.floors} floors</p>
+   <p>Employees: ${b.staff}</p>
+   <div class="profit">MONTHLY PROFIT<br><b>${money(b.profit)}</b></div>
+   <button class="action" data-open-business="${b.id}">OPEN BUSINESS PROFILE</button>
+  </div>
+ `).join("")||`<div class="card empty">No businesses established yet.</div>`;
+
+ document.querySelectorAll("[data-open-business]").forEach(button=>{
+  button.addEventListener("click",()=>openProfile(Number(button.dataset.openBusiness)));
+ });
+}
+
+/* ---------------- BUSINESS PROFILE ---------------- */
+
+function openProfile(id){
+ activeBusiness=id;
+ const b=state.businesses.find(x=>x.id===id);
+ if(!b)return;
+
+ $("profileName").textContent=b.name;
+ $("profileType").textContent=b.type+" · "+b.land+" m² · "+b.floors+" floors";
+
+ goPage("businessProfile","Business Profile");
+
+ document.querySelectorAll(".profiletabs button").forEach(x=>x.classList.remove("active"));
+ document.querySelectorAll(".subsection").forEach(x=>x.classList.remove("active"));
+
+ document.querySelector('[data-tab="details"]').classList.add("active");
+ $("details").classList.add("active");
+
+ renderProfile();
+}
+
+function renderProfile(){
+ const b=state.businesses.find(x=>x.id===activeBusiness);
+ if(!b)return;
+
+ $("profileName").textContent=b.name;
+ $("profileType").textContent=b.type+" · "+b.land+" m² · "+b.floors+" floors";
+
+ $("details").innerHTML=`
+  <div class="panel">
+   <div class="building">${TYPES[b.type].icon}</div>
+   <h2>${b.name}</h2>
+   <p>${b.type}</p>
+   <p>Land area: ${b.land} square metres</p>
+   <p>Number of floors: ${b.floors}</p>
+   <p>Employees: ${b.staff}</p>
+   <p>Establishment investment: ${money(b.cost)}</p>
+   <p>Payment account: ${BANKS[b.bank]}</p>
+   <div class="profit">
+    MONTHLY PROFIT / LOSS
+    <h2>${money(b.profit)}</h2>
+   </div>
+   <p>Unclaimed profit: <b>${money(b.unclaimed)}</b></p>
+   <button class="action" id="profileClaimButton">CLAIM MONTHLY PROFIT</button>
+  </div>
+ `;
+
+ $("profileClaimButton").addEventListener("click",()=>openClaim(b.id));
+
+ renderIndustry(b);
+
+ $("employees").innerHTML=`
+  <div class="panel">
+   <h3>Employee Management</h3>
+   <p>Current employees: <b>${b.staff}</b></p>
+   <p>Monthly salary expense: <b>${money(b.salary)}</b></p>
+   <label>Update employee count</label>
+   <input id="newStaff" type="number" min="1" value="${b.staff}">
+   <button class="action" id="updateStaffButton">UPDATE EMPLOYEES</button>
+  </div>
+ `;
+
+ $("updateStaffButton").addEventListener("click",updateStaff);
+
+ $("finance").innerHTML=`
+  <div class="grid">
+   <div class="stat"><span>Monthly Revenue</span><strong>${money(b.revenue)}</strong></div>
+   <div class="stat"><span>Salary Expense</span><strong>${money(b.salary)}</strong></div>
+   <div class="stat"><span>Operating Expenses</span><strong>${money(b.expenses)}</strong></div>
+   <div class="stat"><span>Business Value</span><strong>${money(b.cost+b.inventory*1000)}</strong></div>
+  </div>
+  <div class="panel">
+   <h3>Profit Claim</h3>
+   <p>Unclaimed profit: <b>${money(b.unclaimed)}</b></p>
+   <button class="action" id="financeClaimButton">CLAIM PROFIT</button>
+  </div>
+ `;
+
+ $("financeClaimButton").addEventListener("click",()=>openClaim(b.id));
+}
+
+function updateStaff(){
+ const b=state.businesses.find(x=>x.id===activeBusiness);
+ const n=Math.floor(Number($("newStaff").value));
+
+ if(!Number.isInteger(n)||n<1)return alert("Enter a valid employee count.");
+
+ b.staff=n;
+ b.salary=n*1100;
+ b.profit=b.revenue-b.salary-b.expenses;
+ b.unclaimed=Math.max(0,b.unclaimed+b.profit);
+
+ save();
+ renderProfile();
+}
+
+/* ---------------- INDUSTRY PRODUCTS ---------------- */
+
+function renderIndustry(b){
+ const list=MODELS[b.type]||MODELS["Technology Company"];
+
+ const products=b.selected.map(m=>`
+  <div class="vehicle">
+   <div class="visual">${m.icon}</div>
+   <h3>${m.name}</h3>
+   <p>${m.spec}</p>
+   <p>Price/category: ${m.price}</p>
+  </div>
+ `).join("");
+
+ $("industry").innerHTML=`
+  <div class="panel">
+   <h3>${b.type} Operations</h3>
+   <p class="muted">Choose products, vehicles or facilities for this specific business.</p>
+   <button class="action" id="chooseModelButton">SELECT PRODUCT / VEHICLE / FACILITY</button>
+   <p>Selected items: ${b.selected.length}</p>
+   <p>Production units: ${b.inventory}</p>
+   <button class="blue" id="produceButton">PRODUCE / ADD 1 UNIT</button>
+  </div>
+  <div class="products">
+   ${products||`<div class="card empty">No products or facilities selected yet.</div>`}
+  </div>
+ `;
+
+ $("chooseModelButton").addEventListener("click",()=>startModel(b.id));
+ $("produceButton").addEventListener("click",()=>produce(b.id));
+}
+
+function startModel(id){
+ activeBusiness=id;
+ const b=state.businesses.find(x=>x.id===id);
+ if(!b)return;
+
+ modelList=MODELS[b.type]||MODELS["Technology Company"];
+ modelIndex=0;
+ showModel();
+ showModal("modelModal");
+}
+
+function showModel(){
+ const m=modelList[modelIndex];
+
+ $("modelTitle").textContent="Select "+m[0];
+
+ $("modelContent").innerHTML=`
+  <div class="vehicle">
+   <div class="visual">${m[1]}</div>
+   <h2>${m[0]}</h2>
+   <p>${m[2]}</p>
+   <p>Price/category: <b>${m[3]}</b></p>
+   <p class="muted">Model ${modelIndex+1} of ${modelList.length}</p>
+  </div>
+ `;
+}
+
+$("nextModelButton").addEventListener("click",()=>{
+ modelIndex=(modelIndex+1)%modelList.length;
+ showModel();
+});
+
+$("selectModelButton").addEventListener("click",()=>{
+ const b=state.businesses.find(x=>x.id===activeBusiness);
+ const m=modelList[modelIndex];
+
+ if(!b)return;
+
+ if(!b.selected.some(x=>x.name===m[0])){
+  b.selected.push({
+   name:m[0],
+   icon:m[1],
+   spec:m[2],
+   price:m[3]
+  });
+ }
+
+ save();
+ hideModal("modelModal");
+ renderProfile();
+
+ document.querySelector('[data-tab="industry"]').click();
+});
+
+function produce(id){
+ const b=state.businesses.find(x=>x.id===id);
+
+ if(!b||!b.selected.length){
+  alert("Select a product or facility first.");
+  return;
+ }
+
+ b.inventory++;
+ save();
+ renderProfile();
+}
+
+/* ---------------- CLAIM PROFIT ---------------- */
+
+function openClaim(id){
+ claimId=id;
+ const b=state.businesses.find(x=>x.id===id);
+ if(!b)return;
+
+ $("claimText").textContent="You can claim "+money(b.unclaimed)+" from "+b.name+".";
+ $("claimBank").value=String(state.selectedBank);
+ showModal("claimModal");
+}
+
+$("claimButton").addEventListener("click",()=>{
+ const b=state.businesses.find(x=>x.id===claimId);
+ const bank=Number($("claimBank").value);
+
+ if(!b||b.unclaimed<=0){
+  alert("No profit available to claim.");
+  return;
+ }
+
+ state.banks[bank]+=b.unclaimed;
+ b.unclaimed=0;
+
+ save();
+ hideModal("claimModal");
+ renderAll();
+});
+
+/* ---------------- MONTHLY BUSINESS CYCLE ---------------- */
+
+function monthTick(){
+ state.businesses.forEach(b=>{
+  b.revenue=b.cost*TYPES[b.type].rate*(.8+Math.random()*.4);
+  b.salary=b.staff*1100;
+  b.expenses=b.revenue*(.18+Math.random()*.2);
+  b.profit=b.revenue-b.salary-b.expenses;
+
+  if(b.profit>0)b.unclaimed+=b.profit;
+ });
+
+ save();
+ renderAll();
+}
+
+/* ---------------- LOANS ---------------- */
+
+$("loanButton").addEventListener("click",takeLoan);
+
+function takeLoan(){
+ const amount=Math.floor(Number($("loanAmount").value));
+ const months=Number($("loanMonths").value);
+
+ if(!Number.isFinite(amount)||amount<1000){
+  alert("Enter a valid loan amount.");
+  return;
+ }
+
+ const emi=amount*(1+.08*months/12)/months;
+
+ state.banks[state.selectedBank]+=amount;
+ state.loans.push({
+  id:Date.now(),
+  amount,
+  months,
+  remaining:months,
+  emi
+ });
+
+ save();
+ renderAll();
+}
+
+function renderLoans(){
+ $("loanRows").innerHTML=state.loans.map(l=>`
+  <div class="card">
+   <b>${money(l.amount)} Virtual Loan</b>
+   <p>EMI: ${money(l.emi)}</p>
+   <p>${l.remaining} payments remaining</p>
+   <button class="action" data-pay-loan="${l.id}">PAY EMI</button>
+  </div>
+ `).join("")||`<p class="empty">No active loans.</p>`;
+
+ document.querySelectorAll("[data-pay-loan]").forEach(button=>{
+  button.addEventListener("click",()=>payEMI(Number(button.dataset.payLoan)));
+ });
+}
+
+function payEMI(id){
+ const loan=state.loans.find(x=>x.id===id);
+ if(!loan)return;
+
+ if(state.banks[state.selectedBank]<loan.emi){
+  alert("Insufficient virtual cash.");
+  return;
+ }
+
+ state.banks[state.selectedBank]-=loan.emi;
+ loan.remaining--;
+
+ if(loan.remaining<=0){
+  state.loans=state.loans.filter(x=>x.id!==id);
+ }
+
+ save();
+ renderAll();
+}
+
+/* ---------------- BUTTON CONNECTIONS ---------------- */
+
+$("transferButton").addEventListener("click",transfer);
+
+/* ---------------- START ---------------- */
+
+setup();
+
+</script>
+</body>
+</html>
